@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 240 10% 4%;
+  --foreground: 180 100% 98%;
+
+  --card: 240 10% 6%;
+  --card-foreground: 180 100% 98%;
+
+  --popover: 240 10% 6%;
+  --popover-foreground: 180 100% 98%;
+
+  --primary: 180 100% 50%; /* Cyan */
+  --primary-foreground: 240 10% 4%;
+
+  --secondary: 180 50% 10%;
+  --secondary-foreground: 180 100% 90%;
+
+  --muted: 240 5% 15%;
+  --muted-foreground: 240 5% 65%;
+
+  --accent: 180 50% 15%;
+  --accent-foreground: 180 100% 98%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 180 50% 20%;
+  --input: 180 50% 15%;
+  --ring: 180 100% 50%;
+
+  --radius: 0.5rem;
+  
+  --font-display: 'Space Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight text-primary;
+  }
+}
+
+/* Custom hacker-like scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-secondary rounded-full border-2 border-background;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-primary/50;
+}
+
+.glow-text {
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5); /* Cyan glow */
+}
+
+.matrix-bg {
+  background-image: radial-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
