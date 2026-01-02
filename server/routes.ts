@@ -292,6 +292,19 @@ export async function registerRoutes(
 
   app.get(api.vouch.listJobs.path, async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    // Admins see all jobs, regular users see only their own
+    if ((req.user as any).isAdmin) {
+        const allJobs = await storage.getAllJobs();
+        // We need the expiresAt join for the history view
+        // Since getAllJobs doesn't join, let's create a specific method or handle it here
+        const jobsWithExpiry = await Promise.all(allJobs.map(async (job) => {
+            const key = await storage.getKeyById(job.accessKeyId!);
+            return { ...job, expiresAt: key?.expiresAt || null };
+        }));
+        return res.json(jobsWithExpiry);
+    }
+    
     const jobs = await storage.getUserJobs((req.user as any).id);
     res.json(jobs);
   });
