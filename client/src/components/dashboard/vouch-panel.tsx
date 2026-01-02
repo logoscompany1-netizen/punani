@@ -331,8 +331,10 @@ function VouchHistory() {
                     </div>
                     <div className="text-xs text-muted-foreground">
                       ID: {job.id} • Key: {job.accessKeyUsed || 'N/A'}
-                      <div className="mt-1">
-                        Expires: <Countdown targetDate={(job as any).expiresAt} />
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        <span>Expires: <Countdown targetDate={(job as any).expiresAt} /></span>
+                        <span className="text-primary/70">Tokens: {(job as any).tokensAllocated || 10}</span>
+                        <span className="text-primary/70">Type: Auto Chat</span>
                       </div>
                     </div>
                   </div>
@@ -345,14 +347,49 @@ function VouchHistory() {
                         {job.prefix}
                       </div>
                     </div>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="h-7 text-[10px]"
-                      onClick={() => setEditingJob(job)}
-                    >
-                      Edit Key
-                    </Button>
+                    <div className="flex gap-2">
+                      {job.status === 'running' ? (
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="h-7 text-[10px] bg-red-500/10 hover:bg-red-500/20 border-red-500/20 text-red-500"
+                          onClick={async () => {
+                            await fetch(`/api/jobs/${job.id}/status`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ status: 'stopped' })
+                            });
+                            window.location.reload();
+                          }}
+                        >
+                          Stop
+                        </Button>
+                      ) : (
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="h-7 text-[10px] bg-green-500/20 hover:bg-green-500/40 border-green-500/50 text-green-500 font-bold"
+                          onClick={async () => {
+                            await fetch(`/api/jobs/${job.id}/status`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ status: 'running' })
+                            });
+                            window.location.reload();
+                          }}
+                        >
+                          Start
+                        </Button>
+                      )}
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="h-7 text-[10px] opacity-70 hover:opacity-100"
+                        onClick={() => setEditingJob(job)}
+                      >
+                        Edit Key
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ))}

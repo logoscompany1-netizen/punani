@@ -197,9 +197,25 @@ export async function registerRoutes(
     if (input.channelId !== undefined) jobUpdates.channelId = input.channelId;
     if (updatedConfig.targetUserIds !== undefined) jobUpdates.targetUserIds = updatedConfig.targetUserIds;
     
-    await storage.updateActiveJobForKey(id, jobUpdates);
+    if (Object.keys(jobUpdates).length > 0) {
+      await storage.updateActiveJobForKey(id, jobUpdates);
+    }
 
     res.json({ message: "Key and active jobs updated" });
+  });
+
+  // Stop/Start Job
+  app.post("/api/jobs/:id/status", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const { status } = z.object({ status: z.enum(["running", "stopped"]) }).parse(req.body);
+    const job = await storage.getJob(parseInt(req.params.id));
+    if (!job || job.userId !== (req.user as any).id) return res.status(403).json({ message: "Forbidden" });
+    
+    await storage.updateJobStatus(job.id, status);
+    if (status === "running") {
+      startVouchProcess(job.id);
+    }
+    res.json({ message: `Job ${status}` });
   });
   
   // Clear Activity

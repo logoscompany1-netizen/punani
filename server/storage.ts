@@ -158,16 +158,17 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(vouchJobs);
   }
 
-  async getUserJobs(userId: number): Promise<(VouchJob & { expiresAt: Date | null })[]> {
+  async getUserJobs(userId: number): Promise<(VouchJob & { expiresAt: Date | null; tokensAllocated: number })[]> {
     const results = await db
       .select({
         ...getTableColumns(vouchJobs),
-        expiresAt: accessKeys.expiresAt
+        expiresAt: accessKeys.expiresAt,
+        tokensAllocated: accessKeys.tokensAllocated
       })
       .from(vouchJobs)
       .leftJoin(accessKeys, eq(vouchJobs.accessKeyId, accessKeys.id))
       .where(eq(vouchJobs.userId, userId));
-    return results;
+    return results as any;
   }
 
   async createJob(job: any): Promise<VouchJob> {
