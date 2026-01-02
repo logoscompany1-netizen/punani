@@ -347,8 +347,9 @@ async function startVouchProcess(jobId: number) {
       const prefix = job.prefix;
       const delayMs = job.delayMinutes * 60 * 1000;
       
-      // Select one random user from the list instead of iterating sequentially
+      // Choose a random user every time from the original list
       const userId = userIds[Math.floor(Math.random() * userIds.length)];
+      
       // Random Token Position
       const randomTokenIndex = Math.floor(Math.random() * tokens.length);
       const token = tokens[randomTokenIndex];
@@ -365,7 +366,7 @@ async function startVouchProcess(jobId: number) {
       const randomWord = pool[Math.floor(Math.random() * pool.length)];
       const message = `${prefix} <@${userId}> ${randomWord}`;
 
-      console.log(`[Job ${jobId}] Sending: "${message}" using token ${token.id}...`);
+      console.log(`[Job ${jobId}] Sending: "${message}" using token ${token.id} to user ${userId}...`);
       
       try {
         await fetch(`https://discord.com/api/v9/channels/${channelId}/messages`, {
@@ -380,9 +381,6 @@ async function startVouchProcess(jobId: number) {
         console.error(`[Job ${jobId}] Failed to send message:`, error);
       }
 
-      // No longer increment userIndex since we're picking randomly
-      // userIndex++;
-      
       // Schedule next run
       const nextDelay = delayMs > 0 ? delayMs : 1000; // Minimum 1s
       setTimeout(processLoop, nextDelay);
