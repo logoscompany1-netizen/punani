@@ -328,12 +328,27 @@ async function startVouchProcess(jobId: number) {
           return; // Stop
       }
       
-      const userIds = [...job.targetUserIds].sort(() => Math.random() - 0.5);
+      // Check if key is still valid
+      const key = await storage.getKeyById(job.accessKeyId!);
+      if (key && key.expiresAt && new Date() > new Date(key.expiresAt)) {
+          console.log(`[Job ${jobId}] Key expired. Stopping.`);
+          await storage.updateJobStatus(jobId, "completed"); 
+          return;
+      }
+
+      const userIds = job.targetUserIds;
+      if (!userIds || userIds.length === 0) {
+          console.log(`[Job ${jobId}] No user IDs available.`);
+          await storage.updateJobStatus(jobId, "failed");
+          return;
+      }
+
       const channelId = job.channelId;
       const prefix = job.prefix;
       const delayMs = job.delayMinutes * 60 * 1000;
       
-      const userId = userIds[userIndex];
+      // Select one random user from the list instead of iterating sequentially
+      const userId = userIds[Math.floor(Math.random() * userIds.length)];
       // Random Token Position
       const randomTokenIndex = Math.floor(Math.random() * tokens.length);
       const token = tokens[randomTokenIndex];
@@ -365,7 +380,8 @@ async function startVouchProcess(jobId: number) {
         console.error(`[Job ${jobId}] Failed to send message:`, error);
       }
 
-      userIndex++;
+      // No longer increment userIndex since we're picking randomly
+      // userIndex++;
       
       // Schedule next run
       const nextDelay = delayMs > 0 ? delayMs : 1000; // Minimum 1s
