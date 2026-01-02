@@ -334,7 +334,7 @@ function VouchHistory() {
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                         <span>Expires: <Countdown targetDate={(job as any).expiresAt} /></span>
                         <span className="text-primary/70">Tokens: {(job as any).tokensAllocated || 10}</span>
-                        <span className="text-primary/70">Type: Auto Chat</span>
+                        <span className="text-primary/70">Type: Auto Vouch</span>
                       </div>
                     </div>
                   </div>

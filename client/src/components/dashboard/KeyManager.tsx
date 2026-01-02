@@ -154,7 +154,7 @@ export function KeyManager() {
                         <TableCell className="font-bold">{key.key}</TableCell>
                         <TableCell>{key.tokensAllocated}</TableCell>
                         <TableCell>
-                          <span className="text-primary font-bold">Auto Chat</span>
+                          <span className="text-primary font-bold">Auto Vouch</span>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">

@@ -133,7 +133,7 @@ export async function registerRoutes(
 
   app.get(api.admin.listKeys.path, requireAdmin, async (req, res) => {
     const keys = await storage.getKeys();
-    res.json(keys.map(k => ({ ...k, type: "Auto Chat" })));
+    res.json(keys.map(k => ({ ...k, type: "Auto Vouch" })));
   });
 
   app.delete("/api/admin/keys/:id", requireAdmin, async (req, res) => {
