@@ -185,14 +185,14 @@ export async function registerRoutes(
     await storage.updateKeyConfig(id, updatedConfig);
     
     // Also update any active jobs for this key
-    await storage.updateActiveJobForKey(id, {
+    const jobUpdates: any = {
         prefix: input.prefix,
         delayMinutes: input.delayMinutes,
         channelId: input.channelId,
-        targetUserIds: updatedConfig.targetUserIds,
-        vouchWords: updatedConfig.vouchWords,
-        repWords: updatedConfig.repWords
-    });
+        targetUserIds: updatedConfig.targetUserIds
+    };
+    
+    await storage.updateActiveJobForKey(id, jobUpdates);
 
     res.json({ message: "Key and active jobs updated" });
   });
@@ -333,40 +333,14 @@ async function startVouchProcess(jobId: number) {
       const prefix = job.prefix;
       const delayMs = job.delayMinutes * 60 * 1000;
       
-      // Get vouch words from key config
-      const key = await storage.getKeyById(job.accessKeyId!);
-      
-      // Check Key Expiry Inside Loop
-      if (key && key.expiresAt && new Date() > new Date(key.expiresAt)) {
-          console.log(`[Job ${jobId}] Key expired. Stopping.`);
-          await storage.updateJobStatus(jobId, "completed"); // Or "expired"
-          return;
-      }
-
-      const customWords = key?.config?.vouchWords || [];
-
-      if (userIndex >= userIds.length) {
-          console.log(`[Job ${jobId}] Completed.`);
-          await storage.updateJobStatus(jobId, "completed");
-          return;
-      }
-
-      const userId = userIds[userIndex];
-      // Random Token Position
-      const randomTokenIndex = Math.floor(Math.random() * tokens.length);
-      const token = tokens[randomTokenIndex];
-      
-      // Random Vouch Messages
-      const defaultMessages = [
+      // Use global words exclusively
+      const globalWords = await storage.getGlobalSetting("globalWords") || [];
+      const pool = globalWords.length > 0 ? globalWords : [
           `trusted`,
           `legit`,
           `Big vouch`,
           `vouching for this guy`
       ];
-      
-      const globalWords = await storage.getGlobalSetting("globalWords") || [];
-      
-      const pool = customWords.length > 0 ? customWords : (globalWords.length > 0 ? globalWords : defaultMessages);
       
       const randomWord = pool[Math.floor(Math.random() * pool.length)];
       const message = `${prefix} <@${userId}> ${randomWord}`;

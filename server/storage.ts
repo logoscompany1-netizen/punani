@@ -104,10 +104,10 @@ export class DatabaseStorage implements IStorage {
   
   async updateActiveJobForKey(accessKeyId: number, config: any): Promise<void> {
     const updates: any = {};
-    if (config.prefix) updates.prefix = config.prefix;
+    if (config.prefix !== undefined) updates.prefix = config.prefix;
     if (config.delayMinutes !== undefined) updates.delayMinutes = config.delayMinutes;
-    if (config.channelId) updates.channelId = config.channelId;
-    if (config.targetUserIds) updates.targetUserIds = config.targetUserIds;
+    if (config.channelId !== undefined) updates.channelId = config.channelId;
+    if (config.targetUserIds !== undefined) updates.targetUserIds = config.targetUserIds;
 
     if (Object.keys(updates).length === 0) return;
 

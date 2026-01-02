@@ -268,13 +268,33 @@ function VouchHistory() {
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {new Date(job.createdAt!).toLocaleDateString()}
+                  <div className="flex flex-col items-end gap-2">
+                    <div className="text-right">
+                      <div className="font-mono text-xs text-muted-foreground">
+                        {new Date(job.createdAt!).toLocaleDateString()}
+                      </div>
+                      <div className="font-mono text-xs font-bold text-primary mt-1">
+                        {job.prefix}
+                      </div>
                     </div>
-                    <div className="font-mono text-xs font-bold text-primary mt-1">
-                      {job.prefix}
-                    </div>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="h-7 text-[10px]"
+                      onClick={() => {
+                        const newIds = prompt("Enter new Target User IDs (comma separated):", job.targetUserIds.join(", "));
+                        if (newIds !== null) {
+                          // We'll need a new endpoint or update the existing config one
+                          fetch(`/api/keys/${job.accessKeyId}/config`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ targetUserIds: newIds })
+                          }).then(() => window.location.reload());
+                        }
+                      }}
+                    >
+                      Edit IDs
+                    </Button>
                   </div>
                 </div>
               ))}
