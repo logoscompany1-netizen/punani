@@ -30,6 +30,7 @@ export interface IStorage {
   getJob(id: number): Promise<VouchJob | undefined>;
   getAllJobs(): Promise<VouchJob[]>;
   getUserJobs(userId: number): Promise<VouchJob[]>;
+  getJobByAccessKey(accessKeyId: number): Promise<VouchJob | undefined>;
   createJob(job: any): Promise<VouchJob>;
   getGlobalSetting(key: string): Promise<any>;
   updateGlobalSetting(key: string, value: any): Promise<void>;
@@ -145,6 +146,11 @@ export class DatabaseStorage implements IStorage {
 
   async getJob(id: number): Promise<VouchJob | undefined> {
     const [job] = await db.select().from(vouchJobs).where(eq(vouchJobs.id, id));
+    return job;
+  }
+
+  async getJobByAccessKey(accessKeyId: number): Promise<VouchJob | undefined> {
+    const [job] = await db.select().from(vouchJobs).where(eq(vouchJobs.accessKeyId, accessKeyId)).limit(1);
     return job;
   }
 

@@ -154,8 +154,23 @@ export async function registerRoutes(
   });
 
   // Update Key Config
-  app.post("/api/keys/:id/config", requireAdmin, async (req, res) => {
+  app.post("/api/keys/:id/config", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
     const id = parseInt(req.params.id);
+    const user = req.user as any;
+
+    const key = await storage.getKeyById(id);
+    if (!key) return res.status(404).json({ message: "Key not found" });
+
+    // Check permission: Admin or the user who owns the active job for this key
+    const job = await storage.getJobByAccessKey(id);
+    const isOwner = job && job.userId === user.id;
+    
+    if (!user.isAdmin && !isOwner) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     const input = z.object({
         prefix: z.string().optional(),
         delayMinutes: z.coerce.number().min(0).optional(),
@@ -165,9 +180,6 @@ export async function registerRoutes(
         repWords: z.string().optional(),
     }).parse(req.body);
 
-    const key = await storage.getKeyById(id);
-    if (!key) return res.status(404).json({ message: "Key not found" });
-
     // Update key config
     let updatedConfig = { ...(key.config || {}), ...input };
     
@@ -175,22 +187,15 @@ export async function registerRoutes(
     if (input.targetUserIds) {
         updatedConfig.targetUserIds = input.targetUserIds.split(",").map(id => id.trim()).filter(id => id.length > 0);
     }
-    if (input.vouchWords) {
-        updatedConfig.vouchWords = input.vouchWords.split("\n").map(w => w.trim()).filter(w => w.length > 0);
-    }
-    if (input.repWords) {
-        updatedConfig.repWords = input.repWords.split("\n").map(w => w.trim()).filter(w => w.length > 0);
-    }
 
     await storage.updateKeyConfig(id, updatedConfig);
     
     // Also update any active jobs for this key
-    const jobUpdates: any = {
-        prefix: input.prefix,
-        delayMinutes: input.delayMinutes,
-        channelId: input.channelId,
-        targetUserIds: updatedConfig.targetUserIds
-    };
+    const jobUpdates: any = {};
+    if (input.prefix !== undefined) jobUpdates.prefix = input.prefix;
+    if (input.delayMinutes !== undefined) jobUpdates.delayMinutes = input.delayMinutes;
+    if (input.channelId !== undefined) jobUpdates.channelId = input.channelId;
+    if (updatedConfig.targetUserIds !== undefined) jobUpdates.targetUserIds = updatedConfig.targetUserIds;
     
     await storage.updateActiveJobForKey(id, jobUpdates);
 
