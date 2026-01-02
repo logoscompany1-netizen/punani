@@ -208,13 +208,21 @@ export async function registerRoutes(
   app.post("/api/jobs/:id/status", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const { status } = z.object({ status: z.enum(["running", "stopped"]) }).parse(req.body);
-    const job = await storage.getJob(parseInt(req.params.id));
+    const jobId = parseInt(req.params.id);
+    const job = await storage.getJob(jobId);
     if (!job || job.userId !== (req.user as any).id) return res.status(403).json({ message: "Forbidden" });
     
-    await storage.updateJobStatus(job.id, status);
-    if (status === "running") {
-      startVouchProcess(job.id);
+    // If stopping, just update status
+    if (status === "stopped") {
+      await storage.updateJobStatus(jobId, "stopped");
+      return res.json({ message: "Job stopped" });
     }
+
+    // If starting, ensure only one active loop exists
+    // We update status to 'running' and then call startVouchProcess
+    await storage.updateJobStatus(jobId, "running");
+    startVouchProcess(jobId);
+    
     res.json({ message: `Job ${status}` });
   });
   
@@ -416,10 +424,25 @@ async function startVouchProcess(jobId: number) {
       }
 
       // Schedule next run
-      const nextDelay = delayMs > 0 ? delayMs : 1000; // Minimum 1s
-      setTimeout(processLoop, nextDelay);
+      const nextDelay = Math.max(delayMs, 1000); // Minimum 1s
+      
+      // Clear any existing timeout for this job before setting a new one
+      // We'll use a simple global map for this
+      if (!global.jobTimeouts) global.jobTimeouts = new Map();
+      if (global.jobTimeouts.has(jobId)) {
+          clearTimeout(global.jobTimeouts.get(jobId));
+      }
+      
+      const timeout = setTimeout(processLoop, nextDelay);
+      global.jobTimeouts.set(jobId, timeout);
   };
 
+  // Ensure no duplicate loops are started for the same job
+  if (!global.jobTimeouts) global.jobTimeouts = new Map();
+  if (global.jobTimeouts.has(jobId)) {
+      clearTimeout(global.jobTimeouts.get(jobId));
+  }
+  
   // Start the loop
   processLoop();
 }
