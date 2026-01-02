@@ -23,6 +23,7 @@ export interface IStorage {
   getKeyById(id: number): Promise<AccessKey | undefined>;
   getKey(key: string): Promise<AccessKey | undefined>;
   updateKeyConfig(id: number, config: any): Promise<void>;
+  deleteKey(id: number): Promise<void>;
   updateActiveJobForKey(accessKeyId: number, config: any): Promise<void>;
   clearAllJobs(): Promise<void>;
   incrementKeyUses(id: number): Promise<void>;
@@ -101,6 +102,12 @@ export class DatabaseStorage implements IStorage {
 
   async updateKeyConfig(id: number, config: any): Promise<void> {
     await db.update(accessKeys).set({ config }).where(eq(accessKeys.id, id));
+  }
+
+  async deleteKey(id: number): Promise<void> {
+    // Delete any jobs associated with this key first
+    await db.delete(vouchJobs).where(eq(vouchJobs.accessKeyId, id));
+    await db.delete(accessKeys).where(eq(accessKeys.id, id));
   }
   
   async updateActiveJobForKey(accessKeyId: number, config: any): Promise<void> {

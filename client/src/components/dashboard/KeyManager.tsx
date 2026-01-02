@@ -4,11 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Key, Copy, Check, Loader2, Zap, Settings, RefreshCw } from "lucide-react";
+import { Key, Copy, Check, Loader2, Zap, Settings, RefreshCw, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { queryClient } from "@/lib/queryClient";
 
 export function KeyManager() {
   const { data: keys, isLoading } = useKeys();
@@ -55,6 +56,19 @@ export function KeyManager() {
               toast({ title: "Updated", description: "Key config updated successfully" });
           }
       });
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this key?")) return;
+    try {
+      const res = await fetch(`/api/admin/keys/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/keys"] });
+        toast({ title: "Deleted", description: "Key deleted successfully" });
+      }
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to delete key", variant: "destructive" });
+    }
   };
 
   const openEdit = (key: any) => {
@@ -129,8 +143,8 @@ export function KeyManager() {
                   <TableHeader className="bg-secondary/30 sticky top-0">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="font-mono text-xs">Key</TableHead>
-                      <TableHead className="font-mono text-xs">Uses</TableHead>
-                      <TableHead className="font-mono text-xs">Status</TableHead>
+                      <TableHead className="font-mono text-xs">Tokens</TableHead>
+                      <TableHead className="font-mono text-xs">Type</TableHead>
                       <TableHead className="font-mono text-xs">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -138,19 +152,12 @@ export function KeyManager() {
                     {keys?.map((key) => (
                       <TableRow key={key.id} className="font-mono text-xs hover:bg-secondary/20">
                         <TableCell className="font-bold">{key.key}</TableCell>
-                        <TableCell>{key.uses} / {key.maxUses}</TableCell>
+                        <TableCell>{key.tokensAllocated}</TableCell>
                         <TableCell>
-                          {key.uses >= key.maxUses ? (
-                            <span className="text-muted-foreground flex items-center gap-1">
-                              Max Uses
-                            </span>
-                          ) : (
-                            <span className="text-primary flex items-center gap-1">
-                              Active
-                            </span>
-                          )}
+                          <span className="text-primary font-bold">Auto Chat</span>
                         </TableCell>
                         <TableCell>
+                          <div className="flex items-center gap-1">
                             <Dialog open={editingKey?.id === key.id} onOpenChange={(open) => !open && setEditingKey(null)}>
                                 <DialogTrigger asChild>
                                     <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => openEdit(key)}>
@@ -186,6 +193,10 @@ export function KeyManager() {
                                     </div>
                                 </DialogContent>
                             </Dialog>
+                            <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(key.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
