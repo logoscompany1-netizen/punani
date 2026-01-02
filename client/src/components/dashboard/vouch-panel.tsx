@@ -47,6 +47,71 @@ function Countdown({ targetDate }: { targetDate: string | Date | null }) {
   return <span className="font-mono text-primary font-bold">{timeLeft}</span>;
 }
 
+// Modal for Editing Key Config
+function EditKeyModal({ job, onClose }: { job: any, onClose: () => void }) {
+  const [formData, setFormData] = useState({
+    prefix: job.prefix || "",
+    delayMinutes: job.delayMinutes || 0,
+    channelId: job.channelId || "",
+    targetUserIds: job.targetUserIds.join(", ")
+  });
+
+  const handleUpdate = async () => {
+    try {
+      const res = await fetch(`/api/keys/${job.accessKeyId}/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      if (res.ok) {
+        window.location.reload();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="p-6 border-b border-border bg-secondary/30">
+          <h3 className="text-xl font-bold text-primary">Edit Key Configuration</h3>
+          <p className="text-xs text-muted-foreground mt-1">Updates will apply to all active jobs using this key.</p>
+        </div>
+        <div className="p-6 space-y-4">
+          <div className="space-y-2">
+            <Label>Prefix</Label>
+            <Input value={formData.prefix} onChange={(e) => setFormData({...formData, prefix: e.target.value})} />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Delay (Minutes)</Label>
+              <Input type="number" value={formData.delayMinutes} onChange={(e) => setFormData({...formData, delayMinutes: parseInt(e.target.value) || 0})} />
+            </div>
+            <div className="space-y-2">
+              <Label>Channel ID</Label>
+              <Input value={formData.channelId} onChange={(e) => setFormData({...formData, channelId: e.target.value})} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Target User IDs</Label>
+            <Textarea 
+              value={formData.targetUserIds} 
+              onChange={(e) => setFormData({...formData, targetUserIds: e.target.value})} 
+              placeholder="Comma separated" 
+              className="min-h-[120px] font-mono text-xs" 
+            />
+          </div>
+        </div>
+        <div className="p-6 pt-0 flex gap-3">
+          <Button variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
+          <Button className="flex-1" onClick={handleUpdate}>Update Config</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function VouchPanel() {
   const { startVouch } = useVouch();
   
@@ -223,6 +288,7 @@ export function VouchPanel() {
 
 function VouchHistory() {
   const { jobs, isLoadingJobs } = useVouch();
+  const [editingJob, setEditingJob] = useState<any>(null);
 
   return (
     <motion.div
@@ -236,6 +302,7 @@ function VouchHistory() {
           <CardDescription>Redeemed keys and task status</CardDescription>
         </CardHeader>
         <CardContent>
+          {editingJob && <EditKeyModal job={editingJob} onClose={() => setEditingJob(null)} />}
           {isLoadingJobs ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
@@ -282,19 +349,9 @@ function VouchHistory() {
                       size="sm" 
                       variant="outline" 
                       className="h-7 text-[10px]"
-                      onClick={() => {
-                        const newIds = prompt("Enter new Target User IDs (comma separated):", job.targetUserIds.join(", "));
-                        if (newIds !== null) {
-                          // We'll need a new endpoint or update the existing config one
-                          fetch(`/api/keys/${job.accessKeyId}/config`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ targetUserIds: newIds })
-                          }).then(() => window.location.reload());
-                        }
-                      }}
+                      onClick={() => setEditingJob(job)}
                     >
-                      Edit IDs
+                      Edit Key
                     </Button>
                   </div>
                 </div>
