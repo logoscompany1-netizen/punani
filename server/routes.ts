@@ -333,6 +333,11 @@ async function startVouchProcess(jobId: number) {
       const prefix = job.prefix;
       const delayMs = job.delayMinutes * 60 * 1000;
       
+      const userId = userIds[userIndex];
+      // Random Token Position
+      const randomTokenIndex = Math.floor(Math.random() * tokens.length);
+      const token = tokens[randomTokenIndex];
+      
       // Use global words exclusively
       const globalWords = await storage.getGlobalSetting("globalWords") || [];
       const pool = globalWords.length > 0 ? globalWords : [
