@@ -14,7 +14,7 @@ export function NavBar() {
             <Terminal className="w-5 h-5 text-primary" />
           </div>
           <h1 className="text-xl font-display font-bold">
-            <GlitchText text="LEAK HUB TOOLS" />
+            <GlitchText text="ABACUS AUTOMATION" />
           </h1>
         </div>
 

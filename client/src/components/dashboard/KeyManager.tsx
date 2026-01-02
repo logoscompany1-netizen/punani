@@ -176,12 +176,12 @@ export function KeyManager() {
                                             <Input value={editForm.channelId} onChange={(e) => setEditForm({...editForm, channelId: e.target.value})} />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label>User IDs</Label>
-                                            <Input value={editForm.targetUserIds} onChange={(e) => setEditForm({...editForm, targetUserIds: e.target.value})} placeholder="Comma separated" />
+                                            <Label>Target User IDs</Label>
+                                            <Textarea value={editForm.targetUserIds} onChange={(e) => setEditForm({...editForm, targetUserIds: e.target.value})} placeholder="Comma separated" className="min-h-[100px]" />
                                         </div>
                                         <Button onClick={handleUpdate} className="w-full" disabled={isUpdating}>
                                             {isUpdating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                                            Update
+                                            Update All Config
                                         </Button>
                                     </div>
                                 </DialogContent>
