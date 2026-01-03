@@ -160,7 +160,7 @@ export function KeyManager() {
                           <div className="flex items-center gap-1">
                             <Dialog open={editingKey?.id === key.id} onOpenChange={(open) => !open && setEditingKey(null)}>
                                 <DialogTrigger asChild>
-                                    <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => openEdit(key)}>
+                                    <Button size="icon" variant="ghost" className="h-6 w-6 no-default-hover-elevate" onClick={() => openEdit(key)}>
                                         <Settings className="h-4 w-4" />
                                     </Button>
                                 </DialogTrigger>
@@ -193,7 +193,12 @@ export function KeyManager() {
                                     </div>
                                 </DialogContent>
                             </Dialog>
-                            <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(key.id)}>
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              className="h-6 w-6 text-destructive hover:text-destructive hover:bg-destructive/10 no-default-hover-elevate" 
+                              onClick={() => handleDelete(key.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
